@@ -9,12 +9,22 @@ eureka:
 spring:
   application:
     name: api-gateway
+  main:
+    web-application-type: reactive
   cloud:
     gateway:
-      discovery:
-        locator:
-          enabled: true
-          lower-case-service-id: true
+      server:
+        webflux:
+          discovery:
+            locator:
+              enabled: true
+              lower-case-service-id: true
+#  cloud:
+#    gateway:
+#      discovery:
+#        locator:
+#          enabled: true
+#          lower-case-service-id: true
     # Optional manual routes
     routes:
       - id: StaticData
@@ -25,3 +35,9 @@ spring:
         uri: lb://Booking
         predicates:
           - Path=/api/v1/**
+        filters:
+          - name: RequestRateLimiter
+            args:
+              redis-rate-limiter.replenishRate: 20
+              redis-rate-limiter.burstCapacity: 40
+              redis-rate-limiter.requestedTokens: 1
